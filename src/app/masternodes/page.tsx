@@ -198,7 +198,7 @@ export default function MasternodesPage() {
                   </tr>
                 ) : (
                   filteredMasternodes.map((mn, index) => (
-                    <MasternodeRow key={mn.txhash} masternode={mn} index={index} showOfflineTime={activeTab === 'inactive'} />
+                    <MasternodeRow key={`${mn.txhash}:${mn.outidx}`} masternode={mn} index={index} showOfflineTime={activeTab === 'inactive'} />
                   ))
                 )}
               </tbody>
