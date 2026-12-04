@@ -304,7 +304,8 @@ export async function getBlockDetails(
 
   // Salvar no cache apenas blocos com confirmações suficientes (cacheBlock verifica)
   if (identifier !== 'latest') {
-    cacheBlock(block, currentHeight, txids);
+    // Uma lista incompleta de txids não é salva, para ser buscada de novo na próxima visita
+    cacheBlock(block, currentHeight, txids.length === block.txCount ? txids : undefined);
   }
 
   return { block: withConfirmations(block, currentHeight), txids };
