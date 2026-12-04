@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -32,7 +33,7 @@ export default function AddressDetailPage() {
   const limit = parseInt(searchParams.get('limit') || '20', 10);
 
   // Fetch address details with transactions (includes pagination)
-  const { data: addressData, isLoading: addressLoading } = useQuery({
+  const { data: addressData, isLoading: addressLoading, error } = useQuery({
     queryKey: ['address', address, currentPage, limit],
     queryFn: () => getAddress(address, currentPage, limit),
   });
@@ -58,11 +59,19 @@ export default function AddressDetailPage() {
   }
 
   if (!addressData) {
+    // Only a 400 means the address itself is invalid; anything else is a failure to load it
+    const isInvalid = isAxiosError(error) && error.response?.status === 400;
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-2">Address Not Found</h1>
-          <p className="text-[var(--text-muted)] mb-4">The address you&apos;re looking for doesn&apos;t exist.</p>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] mb-2">
+            {isInvalid ? 'Address Not Found' : 'Temporarily Unavailable'}
+          </h1>
+          <p className="text-[var(--text-muted)] mb-4">
+            {isInvalid
+              ? <>The address you&apos;re looking for doesn&apos;t exist.</>
+              : 'We could not load this address right now. Please try again in a moment.'}
+          </p>
           <Link href="/" className="text-[var(--accent-primary)] hover:underline">
             Go back home
           </Link>
