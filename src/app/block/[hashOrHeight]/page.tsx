@@ -24,7 +24,7 @@ import { useState } from 'react';
 
 import { Loading } from '@/components/ui';
 import { getBlockDetails, getTransactionDetails, formatNumber, formatDate, formatBytes, formatHash, formatBBK, formatDifficulty } from '@/lib/api';
-import { analyzeCoinstake } from '@/lib/coinstake';
+import { analyzeCoinstake, toSatoshis } from '@/lib/coinstake';
 
 export default function BlockDetailPage() {
   const params = useParams();
@@ -220,14 +220,6 @@ export default function BlockDetailPage() {
           
           {/* Block Rewards Summary - Calculate from coinbase and staking transactions */}
           {(() => {
-            // Helper to convert value to satoshis
-            const getValueInSatoshis = (value: unknown): number => {
-              if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-              if (value < 1 && value > 0) return Math.round(value * 100000000);
-              if (value >= 1e12) return Math.round(value);
-              return Math.round(value * 100000000);
-            };
-            
             const allRewards: Array<{
               txid: string;
               address: string;
@@ -248,20 +240,19 @@ export default function BlockDetailPage() {
               const totalInput = vin.reduce((sum, input) => {
                 if (input.coinbase) return sum;
                 const value = (input.value as number | undefined) || 0;
-                return sum + getValueInSatoshis(value);
+                return sum + toSatoshis(value);
               }, 0);
               
               const totalOutput = vout.reduce((sum, output) => {
                 const value = output.value as number | undefined;
-                return sum + getValueInSatoshis(value || 0);
+                return sum + toSatoshis(value || 0);
               }, 0);
               
               // Coinbase transaction: all outputs are block rewards
               if (isCoinbase) {
                 vout.forEach((output) => {
-                  const valueBBK = output.value as number | undefined;
-                  if (typeof valueBBK === 'number' && valueBBK > 0) {
-                    const valueSatoshis = getValueInSatoshis(valueBBK);
+                  const valueSatoshis = toSatoshis(output.value);
+                  if (valueSatoshis > 0) {
                     const scriptPubKey = output.scriptPubKey as Record<string, unknown> | undefined;
                     const addresses = (scriptPubKey?.addresses as string[]) || [];
                     const address = addresses[0] || 'Unknown';
@@ -389,49 +380,24 @@ export default function BlockDetailPage() {
             ) : (
               <>
                 {(() => {
-                  // Helper to convert value to satoshis
-                  const getValueInSatoshis = (value: unknown): number => {
-                    if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-                    if (value < 1 && value > 0) return Math.round(value * 100000000);
-                    if (value >= 1e12) return Math.round(value);
-                    return Math.round(value * 100000000);
-                  };
-                  
                   return txids.slice(0, 20).map((txid, index) => {
                     const txData = txDetailsQueries[index]?.data as Record<string, unknown> | undefined;
                     const vin = (txData?.vin as Array<Record<string, unknown>>) || [];
                     const vout = (txData?.vout as Array<Record<string, unknown>>) || [];
                     const isLoading = txDetailsQueries[index]?.isLoading;
 
-                    // Helper to extract value (backend returns in BTC, convert to satoshis)
-                    const getValueInSatoshis = (value: unknown): number => {
-                      if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-                      // Backend returns values in BTC (decimals like 0.01488000), convert to satoshis
-                      // If value is very small (< 1), it's definitely in BTC
-                      if (value < 1 && value > 0) {
-                        return Math.round(value * 100000000);
-                      }
-                      // If value is >= 1, check if it's reasonable for satoshis (max ~21M BTC = 2.1e15 satoshis)
-                      // Values > 1e12 are likely already in satoshis
-                      if (value >= 1e12) {
-                        return Math.round(value);
-                      }
-                      // Otherwise assume it's BTC and convert
-                      return Math.round(value * 100000000);
-                    };
-
                     // Calculate total input value
                     // Backend now provides value directly in vin
                     const totalInput = vin.reduce((sum, input) => {
                       if (input.coinbase) return sum;
                       const value = (input.value as number | undefined) || 0;
-                      return sum + getValueInSatoshis(value);
+                      return sum + toSatoshis(value);
                     }, 0);
 
                     // Calculate total output value
                     const totalOutput = vout.reduce((sum, output) => {
                       const value = output.value as number | undefined;
-                      return sum + getValueInSatoshis(value || 0);
+                      return sum + toSatoshis(value || 0);
                     }, 0);
 
                     const fee = totalInput > 0 && totalOutput > 0 ? totalInput - totalOutput : 0;
@@ -500,7 +466,7 @@ export default function BlockDetailPage() {
                               <div className="space-y-2 pl-8">
                                 {vin.slice(0, 3).map((input, i) => {
                                   // Backend now provides value and address directly in vin
-                                  const value = getValueInSatoshis((input.value as number | undefined) || 0);
+                                  const value = toSatoshis((input.value as number | undefined) || 0);
                                   const address = (input.address as string) || 'Unknown';
 
                                   return (
@@ -544,8 +510,7 @@ export default function BlockDetailPage() {
                             <div className="space-y-2 pl-8">
                               {vout.slice(0, 3).map((output, sliceIndex) => {
                                 const outputIndex = (output.n as number) ?? sliceIndex;
-                                const value = getValueInSatoshis(output.value || 0);
-                                const valueBBK = (output.value as number) || 0;
+                                const value = toSatoshis(output.value || 0);
                                 const scriptPubKey = output.scriptPubKey as Record<string, unknown> | undefined;
                                 const addresses = (scriptPubKey?.addresses as string[]) || [];
                                 const address = addresses[0] || 'Unknown';
@@ -621,7 +586,7 @@ export default function BlockDetailPage() {
                                       <div>
                                         <div className="text-xs text-[var(--text-muted)]">Masternode Reward</div>
                                         <div className="text-sm font-semibold text-[var(--accent-primary)]">
-                                          +{formatBBK(getValueInSatoshis(vout[masternodeOutputIndex]?.value || 0))} BBK
+                                          +{formatBBK(toSatoshis(vout[masternodeOutputIndex]?.value || 0))} BBK
                                         </div>
                                       </div>
                                     )}
