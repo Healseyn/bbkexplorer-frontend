@@ -178,7 +178,7 @@ export default function HomePage() {
               />
               <StatsCard
                 title="PEERS"
-                value={formatNumber(peersData?.total || 0)}
+                value={formatNumber(peersData?.active || 0)}
                 icon={Network}
                 delay={0.4}
               />

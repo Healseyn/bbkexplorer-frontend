@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import { Peer } from '@/types';
 import { formatHash } from '@/lib/api';
 import { TimeAgo } from './TimeAgo';
@@ -66,7 +65,6 @@ export function PeerRow({ peer, index = 0 }: PeerRowProps) {
   };
 
   const networkType = getNetworkType(peer.addr);
-  const ipAddress = peer.addr.split(':')[0].replace(/[\[\]]/g, '');
 
   return (
     <motion.tr
@@ -77,12 +75,9 @@ export function PeerRow({ peer, index = 0 }: PeerRowProps) {
     >
       <td className="py-4 px-4">
         <div className="flex items-center gap-2">
-          <Link 
-            href={`/address/${ipAddress}`}
-            className="text-sm font-medium text-[var(--accent-primary)] hover:underline"
-          >
+          <span className="text-sm font-medium text-[var(--text-primary)]">
             {peer.addr.length > 30 ? formatHash(peer.addr, 12) : peer.addr}
-          </Link>
+          </span>
           <button
             onClick={copyAddress}
             className="p-1 rounded hover:bg-[var(--bg-tertiary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
