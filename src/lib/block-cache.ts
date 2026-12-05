@@ -1,7 +1,7 @@
 import type { Block } from '@/types';
 
 const CACHE_KEY_PREFIX = 'bbkexplorer_block_';
-const CACHE_VERSION = '2'; // v1 cached blocks with a single confirmation
+const CACHE_VERSION = '3'; // v2 cached blocks with an empty transaction list
 const MIN_CACHE_CONFIRMATIONS = 10; // Same threshold the backend uses to persist blocks
 const MAX_CACHE_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
 const MAX_CACHED_BLOCKS = 1000; // Limitar número de blocos em cache

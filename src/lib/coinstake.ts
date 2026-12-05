@@ -15,10 +15,11 @@ export interface CoinstakeRewards {
   masternodeRewardSatoshis: number;
 }
 
-/** Converts a BBK amount from the API to satoshis */
+/** Converts a BBK amount from the API (number or numeric string) to satoshis */
 export function toSatoshis(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-  return Math.round(value * 100000000);
+  const bbk = typeof value === 'string' ? Number(value) : value;
+  if (typeof bbk !== 'number' || !Number.isFinite(bbk)) return 0;
+  return Math.round(bbk * 100000000);
 }
 
 function outputAddress(output: RawVout): string | null {

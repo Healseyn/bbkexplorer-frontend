@@ -21,21 +21,13 @@ import { useState } from 'react';
 
 import { Loading } from '@/components/ui';
 import { getTransactionDetails, formatNumber, formatDate, formatBytes, formatHash, formatBBK } from '@/lib/api';
-import { analyzeCoinstake } from '@/lib/coinstake';
+import { analyzeCoinstake, toSatoshis } from '@/lib/coinstake';
 import type { Transaction } from '@/types';
 
 export default function TransactionDetailPage() {
   const params = useParams();
   const txid = params.txid as string;
   const [copiedField, setCopiedField] = useState<string | null>(null);
-
-  // Helper to convert value to satoshis
-  const getValueInSatoshis = (value: unknown): number => {
-    if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
-    if (value < 1 && value > 0) return Math.round(value * 100000000);
-    if (value >= 1e12) return Math.round(value);
-    return Math.round(value * 100000000);
-  };
 
   // Fetch transaction details from API
   const { data: txData, isLoading } = useQuery({
@@ -59,12 +51,12 @@ export default function TransactionDetailPage() {
     const totalInput = vin.reduce((sum, input) => {
       if (input.coinbase) return sum;
       const value = (input.value as number | undefined) || 0;
-      return sum + getValueInSatoshis(value);
+      return sum + toSatoshis(value);
     }, 0);
 
     const totalOutput = vout.reduce((sum, output) => {
       const value = output.value as number | undefined;
-      return sum + getValueInSatoshis(value || 0);
+      return sum + toSatoshis(value || 0);
     }, 0);
 
     const isCoinbase = vin.length > 0 && !!vin[0].coinbase;
@@ -87,7 +79,7 @@ export default function TransactionDetailPage() {
         txid: txidInput,
         vout: voutIndex,
         address,
-        value: getValueInSatoshis(value),
+        value: toSatoshis(value),
         scriptSig: undefined,
         sequence,
       };
@@ -116,7 +108,7 @@ export default function TransactionDetailPage() {
       return {
         n,
         address,
-        value: getValueInSatoshis(value || 0),
+        value: toSatoshis(value || 0),
         scriptPubKey: scriptPubKeyHex,
         spent: false, // API doesn't provide this info
         spentBy: undefined,

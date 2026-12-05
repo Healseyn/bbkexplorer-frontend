@@ -64,12 +64,12 @@ function getNetworkType(addr: string): 'ipv4' | 'ipv6' {
   return 'ipv4';
 }
 
-// Determine if peer is active (lastseen within 1 week of when the list was fetched)
+// Determine if peer is active (lastseen within 24 hours of when the list was fetched)
 function isPeerActive(peer: Peer, referenceMs: number): boolean {
-  const oneWeekAgo = Math.floor(referenceMs / 1000) - (7 * 24 * 60 * 60); // 1 week in seconds
+  const oneDayAgo = Math.floor(referenceMs / 1000) - 24 * 60 * 60;
   // Normalize timestamp: if it's > 1e10, it's in milliseconds, convert to seconds
   const lastseenSeconds = peer.lastseen > 1e10 ? Math.floor(peer.lastseen / 1000) : peer.lastseen;
-  return lastseenSeconds >= oneWeekAgo;
+  return lastseenSeconds >= oneDayAgo;
 }
 
 export default function PeersPage() {
@@ -435,7 +435,7 @@ export default function PeersPage() {
                   </tr>
                 ) : (
                   filteredPeers.map((peer, index) => (
-                    <PeerRow key={peer.id} peer={peer} index={index} />
+                    <PeerRow key={peer.addr} peer={peer} index={index} />
                   ))
                 )}
               </tbody>
