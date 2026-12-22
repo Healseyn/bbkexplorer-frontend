@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,

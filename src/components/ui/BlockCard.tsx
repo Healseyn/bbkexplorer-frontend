@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { motion } from 'framer-motion';
 import { Blocks, Clock, FileText } from 'lucide-react';
 import { formatHash, formatNumber } from '@/lib/api';

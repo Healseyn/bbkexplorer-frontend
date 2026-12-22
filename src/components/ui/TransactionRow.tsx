@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { motion } from 'framer-motion';
 import { Clock, CheckCircle2 } from 'lucide-react';
 import { formatHash, formatBBKDirect, formatNumber } from '@/lib/api';

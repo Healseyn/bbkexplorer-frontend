@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { Masternode } from '@/types';
 import { formatHash } from '@/lib/api';
 import { TimeAgo } from './TimeAgo';
