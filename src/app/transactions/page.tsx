@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Activity, Clock, CheckCircle2 } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 
 import { TransactionSkeleton, TimeAgo } from '@/components/ui';
 import { getLatestTransactions, formatNumber, formatHash, formatBBKDirect } from '@/lib/api';

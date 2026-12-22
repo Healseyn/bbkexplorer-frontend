@@ -2,7 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import { Box } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import { useQuery } from '@tanstack/react-query';
 import { Block } from '@/types';
 import { getLatestBlock } from '@/lib/api';

@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import Link from '@/components/Link';
 import {
   Blocks,
   Activity,
